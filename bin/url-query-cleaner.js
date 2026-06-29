@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+import { cleanText, formatResults, readInput } from '../src/index.js';
+function help(){return `url-query-cleaner\n\nRemove tracking query parameters from URLs in the terminal.\n\nUsage:\n  url-query-cleaner <url> [options]\n  url-clean <url> [options]\n\nOptions:\n  --file <file>                  Read URLs from file, one per line; use - for stdin\n  --remove <regex>               Extra query-key regex to remove; repeatable\n  --sort                         Sort remaining query parameters\n  --strip-hash                   Remove URL fragments\n  --format <text|json|markdown>  Output format (default: text)\n  -h, --help                     Show help\n\nExamples:\n  url-clean "https://x.test/?utm_source=a&id=1"\n  cat urls.txt | url-clean --file - --format markdown\n`;}
+const args=process.argv.slice(2); if(args.includes('-h')||args.includes('--help')||!args.length){process.stdout.write(help());process.exit(0)}
+let file=null, format='text'; const remove=[]; const parts=[]; const options={remove};
+for(let i=0;i<args.length;i++){const a=args[i]; if(a==='--file')file=args[++i]; else if(a==='--remove')remove.push(args[++i]); else if(a==='--sort')options.sort=true; else if(a==='--strip-hash')options.stripHash=true; else if(a==='--format')format=args[++i]||format; else parts.push(a)}
+if(!['text','json','markdown'].includes(format)){console.error('Invalid --format');process.exit(2)}
+try{const text=file?readInput(file):parts.join(' '); const results=cleanText(text,options); process.stdout.write(formatResults(results,format));}catch(e){console.error(`url-query-cleaner: ${e.message}`);process.exit(1)}
